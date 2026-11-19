@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-2">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="text-gradient mb-1"><i class="bi bi-pencil-square text-warning me-2"></i>Edit Job Details</h1>
+            <p class="text-muted-custom mb-0">Modify information for: <strong>{{ job.title }}</strong></p>
+        </div>
+        <a href="/company-dashboard/" class="btn btn-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card card-glow-top">
+                <div class="card-header">
+                    <h4><i class="bi bi-briefcase text-info me-2"></i>Job Modification Form</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label"><i class="bi bi-tag me-1 text-primary"></i> Job Title</label>
+                            <input type="text" name="title" value="{{ job.title }}" class="form-control" placeholder="Job Title" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label"><i class="bi bi-file-earmark-text me-1 text-info"></i> Job Description</label>
+                            <textarea name="description" rows="5" class="form-control" placeholder="Job Description" required>{{ job.description }}</textarea>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-cash-stack me-1 text-success"></i> Salary</label>
+                                <input type="text" name="salary" value="{{ job.salary }}" class="form-control" placeholder="Salary" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-geo-alt me-1 text-danger"></i> Location</label>
+                                <input type="text" name="location" value="{{ job.location }}" class="form-control" placeholder="Location" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label"><i class="bi bi-calendar-event me-1 text-warning"></i> Last Date to Apply</label>
+                            <input type="date" name="lastDateApply" class="form-control" value="{{ job.lastDateApply|date:'Y-m-d' }}" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 py-2 fs-6">
+                            <i class="bi bi-check-circle me-1"></i> Update Job Information
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

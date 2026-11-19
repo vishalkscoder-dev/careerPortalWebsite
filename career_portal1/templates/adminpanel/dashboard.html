@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-2">
+
+    <!-- Admin Cockpit Header -->
+    <div class="dashboard-header mb-4">
+        <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 text-center text-md-start">
+            <div class="d-flex flex-column flex-md-row align-items-center gap-3">
+                <div class="metric-icon-box text-warning fs-2" style="width: 64px; height: 64px; border-radius: var(--radius-sm); margin-bottom: 0;">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+                <div>
+                    <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-2 mb-1">
+                        <h2 class="mb-0 fs-3">Admin Command Center</h2>
+                        <span class="badge bg-warning"><i class="bi bi-shield-check"></i> Superuser</span>
+                    </div>
+                    <p class="mb-0 text-secondary small">System-wide monitoring, employer verification, and platform analytics</p>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <a href="/manage-companies/" class="btn btn-primary btn-sm">
+                    <i class="bi bi-buildings me-1"></i> Manage Companies
+                </a>
+                <a href="/contact-messages/" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-envelope-paper me-1"></i> Contact Messages
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4-Card System Metrics Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card h-100">
+                <div class="metric-icon-box text-primary">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <h5>Total Students</h5>
+                <h2>{{ totalStudents }}</h2>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-card h-100">
+                <div class="metric-icon-box text-info">
+                    <i class="bi bi-buildings-fill"></i>
+                </div>
+                <h5>Total Companies</h5>
+                <h2>{{ totalCompanies }}</h2>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-card h-100">
+                <div class="metric-icon-box text-success">
+                    <i class="bi bi-briefcase-fill"></i>
+                </div>
+                <h5>Total Jobs</h5>
+                <h2>{{ totalJobs }}</h2>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-card h-100">
+                <div class="metric-icon-box text-warning">
+                    <i class="bi bi-file-earmark-check-fill"></i>
+                </div>
+                <h5>Total Applications</h5>
+                <h2>{{ totalApplications }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports & Recent Jobs Grid -->
+    <div class="row g-4 mb-4">
+        <!-- Analytics & Reports Card -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h4><i class="bi bi-graph-up-arrow text-primary me-2"></i>Platform Intelligence</h4>
+                </div>
+                <div class="card-body">
+                    <div class="p-3 rounded mb-3 bg-light border">
+                        <span class="text-muted small d-block mb-1"><i class="bi bi-fire text-danger me-1"></i>Most Applied Job Opening:</span>
+                        {% if mostAppliedJobs %}
+                            <h5 class="mb-1 fs-6 fw-bold text-dark">{{ mostAppliedJobs.title }}</h5>
+                            <span class="badge bg-primary">{{ mostAppliedJobs.totalApplications }} Applications</span>
+                        {% else %}
+                            <span class="text-muted small">No Applications Recorded Yet</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="p-3 rounded bg-light border">
+                                <span class="text-muted small d-block mb-1">Total Shortlisted:</span>
+                                <h3 class="text-success mb-0 fs-4 fw-bold">{{ totalShortlisted }}</h3>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="p-3 rounded bg-light border">
+                                <span class="text-muted small d-block mb-1">Total Rejected:</span>
+                                <h3 class="text-danger mb-0 fs-4 fw-bold">{{ totalRejected }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Jobs Card -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h4><i class="bi bi-briefcase text-primary me-2"></i>Recently Published Jobs</h4>
+                </div>
+                <div class="card-body">
+                    {% for job in recentJobs %}
+                        <div class="d-flex justify-content-between align-items-center border-bottom mb-2 pb-2">
+                            <div>
+                                <h6 class="mb-0 text-dark fs-6">{{ job.title }}</h6>
+                                <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ job.location }}</small>
+                            </div>
+                            <span class="badge bg-secondary">Recent</span>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted mb-0 small">No Job Openings Found</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Applications Table -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4><i class="bi bi-table text-primary me-2"></i>Recent Candidate Applications</h4>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th><i class="bi bi-person me-1"></i>Student Name</th>
+                            <th><i class="bi bi-briefcase me-1"></i>Target Job</th>
+                            <th><i class="bi bi-flag me-1"></i>Application Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for application in recentApplications %}
+                            <tr>
+                                <td class="fw-semibold text-dark">{{ application.student.name }}</td>
+                                <td>{{ application.job.title }}</td>
+                                <td>
+                                    <span class="badge {% if application.status == 'Shortlisted' %}bg-success{% elif application.status == 'Rejected' %}bg-danger{% elif application.status == 'Interview Scheduled' %}bg-primary{% else %}bg-warning{% endif %}">
+                                        {{ application.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center py-4 text-muted">
+                                    No Applications Found
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

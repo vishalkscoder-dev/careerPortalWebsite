@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-icon-circle">
+                <i class="bi bi-mortarboard-fill text-primary"></i>
+            </div>
+            <h2>Student Login</h2>
+            <p class="text-muted-custom mb-0">Access your candidate dashboard, applications, and job alerts</p>
+        </div>
+
+        {% if error %}
+            <div class="alert alert-danger mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill text-danger fs-5"></i>
+                <div>{{ error }}</div>
+            </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label"><i class="bi bi-envelope me-1 text-primary"></i> Email Address</label>
+                <input type="email" name="email" class="form-control" placeholder="student@example.com" required autofocus>
+            </div>
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label mb-0"><i class="bi bi-shield-lock me-1 text-primary"></i> Password</label>
+                    <a href="/forgot-password/" class="small text-decoration-none">Forgot Password?</a>
+                </div>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 mt-3">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Student Hub
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p class="mb-2">Don't have an account? <a href="/register/" class="fw-semibold">Create Student Account</a></p>
+            <p class="mb-0 text-muted small"><i class="bi bi-buildings me-1"></i> Are you a recruiter? <a href="/company-login/" class="fw-medium">Company Login</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

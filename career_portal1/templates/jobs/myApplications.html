@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-2">
+    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+        <div>
+            <h1 class="text-gradient mb-1"><i class="bi bi-send-check text-primary me-2"></i>My Job Applications</h1>
+            <p class="text-muted-custom mb-0">Track real-time progress and interview schedules for all your applications</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/jobs/" class="btn btn-primary btn-sm">
+                <i class="bi bi-search me-1"></i> Explore More Jobs
+            </a>
+            <a href="/dashboard/" class="btn btn-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for application in applications %}
+            <div class="col-12">
+                <div class="card p-3">
+                    <div class="card-body">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 border-bottom pb-3 mb-3">
+                            <div>
+                                <h3 class="mb-1 text-gradient-cyan fs-4">{{ application.job.title }}</h3>
+                                <p class="mb-0 text-secondary"><i class="bi bi-building me-1 text-info"></i>{{ application.job.company.companyName }}</p>
+                            </div>
+
+                            <div>
+                                <span class="badge fs-6 {% if application.status == 'Shortlisted' %}bg-success{% elif application.status == 'Rejected' %}bg-danger{% elif application.status == 'Interview Scheduled' %}bg-primary{% else %}bg-warning text-dark{% endif %}">
+                                    <span class="status-dot {% if application.status == 'Shortlisted' %}green{% elif application.status == 'Rejected' %}red{% elif application.status == 'Interview Scheduled' %}active{% else %}amber{% endif %}"></span>
+                                    {{ application.status }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Scheduled Interview Highlight Callout -->
+                        {% if application.interviewDate or application.interviewLocation %}
+                            <div class="alert alert-info py-3 px-4 mb-3 card-glow-top">
+                                <h5 class="text-gradient-cyan mb-2"><i class="bi bi-calendar2-check-fill me-2"></i>Interview Details Scheduled</h5>
+                                <div class="row g-2 small">
+                                    {% if application.interviewDate %}
+                                        <div class="col-sm-4">
+                                            <i class="bi bi-calendar-event me-1 text-primary"></i><strong>Date: </strong>{{ application.interviewDate }}
+                                        </div>
+                                    {% endif %}
+                                    {% if application.interviewTime %}
+                                        <div class="col-sm-4">
+                                            <i class="bi bi-clock me-1 text-warning"></i><strong>Time: </strong>{{ application.interviewTime }}
+                                        </div>
+                                    {% endif %}
+                                    {% if application.interviewLocation %}
+                                        <div class="col-sm-4">
+                                            <i class="bi bi-geo-alt me-1 text-danger"></i><strong>Location / Link: </strong>{{ application.interviewLocation }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-end">
+                            <a href="/job-detail/{{ application.job.id }}/" class="btn btn-glass btn-sm">
+                                View Job Listing <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info text-center py-5">
+                    <i class="bi bi-send-x fs-1 d-block mb-3 text-muted"></i>
+                    <h4>No Applications Yet</h4>
+                    <p class="text-secondary mb-3">You have not applied to any job listings so far.</p>
+                    <a href="/jobs/" class="btn btn-primary">Browse Available Jobs</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

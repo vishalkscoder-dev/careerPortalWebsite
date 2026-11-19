@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-2">
+    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+        <div>
+            <h1 class="text-gradient mb-1"><i class="bi bi-inbox-fill text-primary me-2"></i>Contact Messages Inbox</h1>
+            <p class="text-muted-custom mb-0">Review all incoming user inquiries, feedback, and support tickets</p>
+        </div>
+        <a href="/adminpanel/" class="btn btn-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Admin Dashboard
+        </a>
+    </div>
+
+    <div class="card card-glow-top">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered mb-0">
+                    <thead>
+                        <tr>
+                            <th><i class="bi bi-person me-1"></i>Sender Name</th>
+                            <th><i class="bi bi-envelope me-1"></i>Email Address</th>
+                            <th><i class="bi bi-chat-left-text me-1"></i>Subject</th>
+                            <th><i class="bi bi-card-text me-1"></i>Message Content</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for message in contactMessages %}
+                            <tr>
+                                <td class="fw-semibold text-white">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="metric-icon-box fs-6 mb-0" style="width: 32px; height: 32px; border-radius: 50%;">
+                                            <i class="bi bi-person"></i>
+                                        </div>
+                                        <span>{{ message.name }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <a href="mailto:{{ message.email }}" class="text-info">{{ message.email }}</a>
+                                </td>
+                                <td class="fw-semibold text-gradient-cyan">{{ message.subject }}</td>
+                                <td class="text-secondary" style="max-width: 400px; white-space: pre-wrap;">{{ message.message }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-5 text-muted">
+                                    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                    <h5>No Contact Messages</h5>
+                                    <p class="mb-0">Your contact messages inbox is currently empty.</p>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

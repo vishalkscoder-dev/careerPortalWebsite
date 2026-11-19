@@ -1,0 +1,349 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-2">
+
+    <!-- Dashboard Welcome Header -->
+    <div class="dashboard-header mb-4">
+        <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-4 text-center text-md-start">
+            <div class="d-flex flex-column flex-md-row align-items-center gap-3">
+                {% if student.profilePhoto %}
+                    <div class="user-avatar-halo">
+                        <img src="{{ student.profilePhoto.url }}" width="84" height="84" class="rounded-circle" style="object-fit: cover;" alt="{{ student.name }}">
+                    </div>
+                {% else %}
+                    <div class="metric-icon-box text-primary fs-2" style="width: 80px; height: 80px; border-radius: 50%; margin-bottom: 0;">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                {% endif %}
+
+                <div>
+                    <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-2 mb-1">
+                        <h2 class="mb-0 fs-3">{{ student.name }}</h2>
+                        <span class="badge bg-primary"><i class="bi bi-patch-check-fill"></i> Candidate</span>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-3 text-secondary small">
+                        <span><i class="bi bi-envelope me-1 text-primary"></i>{{ student.email }}</span>
+                        {% if student.phone %}
+                            <span><i class="bi bi-telephone me-1 text-primary"></i>{{ student.phone }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <a href="/profile/" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-pencil-square me-1"></i> Edit Profile
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Completion Progress Card -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="mb-0 d-flex align-items-center gap-2 fs-6 fw-semibold">
+                    <i class="bi bi-speedometer2 text-primary"></i> Profile Completion
+                </h5>
+                <span class="fw-bold text-primary">{{ profileCompletion }}%</span>
+            </div>
+            
+            <div class="progress mb-2" style="height: 8px;">
+                <div class="progress-bar"
+                    role="progressbar"
+                    style="width: {{ profileCompletion }}%;" 
+                    aria-valuenow="{{ profileCompletion }}"
+                    aria-valuemin="0"
+                    aria-valuemax="100">
+                </div>
+            </div>
+
+            <p class="small text-muted mb-0">
+                A complete profile with verified credentials increases your shortlisting rate by 3.5x.
+            </p>
+
+            {% if profileCompletion < 100 %}
+                <div class="alert alert-warning mt-3 mb-0 py-2 px-3 small">
+                    <i class="bi bi-exclamation-triangle-fill text-warning fs-6"></i>
+                    <div>Your profile is <strong>{{ profileCompletion }}%</strong> complete. Please add your resume, CGPA, and skills to unlock full visibility.</div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 5-Column Metrics Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md">
+            <div class="stat-card h-100">
+                <div class="metric-icon-box text-primary">
+                    <i class="bi bi-briefcase-fill"></i>
+                </div>
+                <h5>Total Jobs</h5>
+                <h2>{{ totalJobs }}</h2>
+            </div>
+        </div>
+
+        <div class="col-6 col-md">
+            <div class="stat-card h-100">
+                <div class="metric-icon-box text-info">
+                    <i class="bi bi-send-fill"></i>
+                </div>
+                <h5>Applied</h5>
+                <h2>{{ appliedJobs }}</h2>
+            </div>
+        </div>
+
+        <div class="col-4 col-md">
+            <div class="stat-card h-100">
+                <div class="metric-icon-box text-success">
+                    <i class="bi bi-trophy-fill"></i>
+                </div>
+                <h5>Shortlisted</h5>
+                <h2 class="text-success">{{ shortListedCount }}</h2>
+            </div>
+        </div>
+
+        <div class="col-4 col-md">
+            <div class="stat-card h-100">
+                <div class="metric-icon-box text-danger">
+                    <i class="bi bi-x-circle-fill"></i>
+                </div>
+                <h5>Rejected</h5>
+                <h2 class="text-danger">{{ rejectedCount }}</h2>
+            </div>
+        </div>
+
+        <div class="col-4 col-md">
+            <div class="stat-card h-100">
+                <div class="metric-icon-box text-warning">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+                <h5>Pending</h5>
+                <h2 class="text-warning">{{ pendingCount }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Education & Social Profiles Grid -->
+    <div class="row g-4 mb-4">
+        <!-- Education Card -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h4><i class="bi bi-mortarboard text-primary me-2"></i>Academic Background</h4>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0 d-flex flex-column gap-3 small">
+                        <li class="d-flex align-items-center justify-content-between border-bottom pb-2">
+                            <span class="text-muted"><i class="bi bi-award me-2"></i>Degree:</span>
+                            <span class="fw-semibold text-dark">{{ student.degree|default:"Not specified" }}</span>
+                        </li>
+                        <li class="d-flex align-items-center justify-content-between border-bottom pb-2">
+                            <span class="text-muted"><i class="bi bi-diagram-3 me-2"></i>Department:</span>
+                            <span class="fw-semibold text-dark">{{ student.department|default:"Not specified" }}</span>
+                        </li>
+                        <li class="d-flex align-items-center justify-content-between border-bottom pb-2">
+                            <span class="text-muted"><i class="bi bi-building me-2"></i>College / University:</span>
+                            <span class="fw-semibold text-dark">{{ student.college|default:"Not specified" }}</span>
+                        </li>
+                        <li class="d-flex align-items-center justify-content-between border-bottom pb-2">
+                            <span class="text-muted"><i class="bi bi-calculator me-2"></i>Cumulative CGPA:</span>
+                            <span class="fw-bold text-primary">{{ student.cgpa|default:"Update in profile" }}</span>
+                        </li>
+                        <li class="d-flex align-items-center justify-content-between">
+                            <span class="text-muted"><i class="bi bi-calendar-check me-2"></i>Passout Year:</span>
+                            <span class="fw-semibold text-dark">{{ student.passoutYear|default:"Update in profile" }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profiles & Resume Analytics -->
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4><i class="bi bi-link-45deg text-primary me-2"></i>Professional Profiles</h4>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-column flex-sm-row gap-3">
+                        {% if student.github %}
+                            <a href="{{ student.github }}" target="_blank" class="btn btn-secondary flex-grow-1">
+                                <i class="bi bi-github me-1"></i> GitHub Profile
+                            </a>
+                        {% else %}
+                            <span class="btn btn-secondary flex-grow-1 disabled opacity-50">
+                                <i class="bi bi-github me-1"></i> No GitHub Added
+                            </span>
+                        {% endif %}
+
+                        {% if student.linkedIn %}
+                            <a href="{{ student.linkedIn }}" target="_blank" class="btn btn-outline-primary flex-grow-1">
+                                <i class="bi bi-linkedin me-1"></i> LinkedIn Profile
+                            </a>
+                        {% else %}
+                            <span class="btn btn-outline-primary flex-grow-1 disabled opacity-50">
+                                <i class="bi bi-linkedin me-1"></i> No LinkedIn Added
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resume Statistics Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="bi bi-file-earmark-bar-graph text-success me-2"></i>Resume Engagement</h4>
+                </div>
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <p class="mb-1 text-muted small">Total recruiter downloads of your resume:</p>
+                        <h3 class="mb-0 fs-4 fw-bold text-primary">{{ student.resumeDownloadCount }} <span class="fs-6 fw-normal text-muted">downloads</span></h3>
+                    </div>
+                    
+                    <div>
+                        <p class="mb-1 text-muted small">Total Recruiters View your resume:</p>
+                        <h3 class="mb-0 fs-4 fw-bold text-primary">{{ student.resumeViewCount }} <span class="fs-6 fw-normal text-muted">Resume Views</span></h3>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Recommended Job Matches Card -->
+    {% if job_matches %}
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4><i class="bi bi-robot text-primary me-2"></i>Recommended Job Matches</h4>
+            <a href="/jobs/" class="btn btn-sm btn-outline-primary">Explore All Jobs</a>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                {% for item in job_matches %}
+                    <div class="col-md-6 col-lg-3">
+                        <div class="p-3 rounded h-100 d-flex flex-column justify-content-between" style="background: var(--bg-hover); border: 1px solid var(--border-color);">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge bg-{{ item.level_class }}"><i class="bi {{ item.level_icon }} me-1"></i>{{ item.score }}% Match</span>
+                                    <small class="text-muted">{{ item.job.location }}</small>
+                                </div>
+                                <h6 class="mb-1 text-dark fw-semibold text-truncate" title="{{ item.job.title }}">{{ item.job.title }}</h6>
+                                <p class="small text-secondary mb-2"><i class="bi bi-building me-1"></i>{{ item.job.company.companyName }}</p>
+                            </div>
+                            <a href="/job-detail/{{ item.job.id }}/" class="btn btn-sm btn-outline-primary w-100 mt-2">
+                                View Match <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Applications Card -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4><i class="bi bi-clock-history text-primary me-2"></i>Recent Job Applications</h4>
+            <a href="/my-applications/" class="btn btn-sm btn-outline-primary">View All Applications</a>
+        </div>
+
+        <div class="card-body">
+            {% for recentApplication in recentApplications %}
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center border-bottom mb-3 pb-3">
+                    <div>
+                        <h5 class="mb-1 fs-6 fw-semibold text-dark">
+                            {{ recentApplication.job.title }}
+                        </h5>
+                        <p class="mb-0 small text-muted">
+                            Status: <span class="badge {% if recentApplication.status == 'Shortlisted' %}bg-success{% elif recentApplication.status == 'Rejected' %}bg-danger{% elif recentApplication.status == 'Interview Scheduled' %}bg-primary{% else %}bg-warning{% endif %}">{{ recentApplication.status }}</span>
+                        </p>
+                    </div>
+                    <div class="mt-2 mt-sm-0">
+                        <a href="/job-detail/{{ recentApplication.job.id }}/" class="btn btn-sm btn-secondary">
+                            View Job Details <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-inbox fs-2 d-block mb-2 text-muted"></i>
+                    <p class="mb-0">No job applications submitted yet.</p>
+                </div>
+            {% endfor %}
+
+            <hr>
+            <h2 class="d-flex align-items-center gap-2">
+                Notifications
+
+                {% if unreadNotifications > 0 %}
+
+                <span class="badge bg-danger">
+                    {{ unreadNotifications }}
+                </span>
+
+                {% endif %}
+            </h2>
+
+            {% for notification in notifications %}
+
+            <a href="/notification/read/{{ notification.id }}/" style="text-decoration: none;">
+
+                <div class="{% if notification.isRead %}alert alert-secondary{% else %}alert alert-info{% endif %}">
+                    {{ notification.message }}
+                </div>
+
+            </a>
+
+            {% empty %}
+
+            <p>No Notifications.</p>
+
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Student Quick Action Bar -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4><i class="bi bi-grid-fill text-primary me-2"></i>Quick Navigation</h4>
+        </div>
+        <div class="card-body">
+            <div class="d-flex flex-wrap gap-2">
+                <a href="/jobs/" class="btn btn-primary btn-sm">
+                    <i class="bi bi-search me-1"></i> Explore Jobs
+                </a>
+
+                <a href="/my-applications/" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-send-check me-1"></i> My Applications
+                </a>
+
+                <a href="/profile/" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-person-gear me-1"></i> Edit Profile
+                </a>
+
+                <a href="/saved-jobs/" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-bookmark-star me-1"></i> Saved Jobs
+                </a>
+
+                <a href="/notifications/" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-bell me-1"></i> Notifications
+                </a>
+
+                <a href="/contact/" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-headset me-1"></i> Contact Support
+                </a>
+
+                <a href="/logout/" class="btn btn-danger btn-sm ms-auto">
+                    <i class="bi bi-box-arrow-right me-1"></i> Logout
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+    
+{% block content %}
+<div class="container mt-2">
+    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+        <div>
+            <h1 class="fs-3 mb-1"><i class="bi bi-person-badge text-primary me-2"></i>Candidate Profile Settings</h1>
+            <p class="text-muted-custom mb-0">Update your academic credentials, skills, resume, and contact links</p>
+        </div>
+        <a href="/dashboard/" class="btn btn-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="row g-4">
+            <!-- Left Column: Academic & Personal Info -->
+            <div class="col-lg-7">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h4><i class="bi bi-mortarboard text-primary me-2"></i>Academic & Technical Credentials</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label"><i class="bi bi-tools me-1 text-primary"></i> Technical Skills</label>
+                            <input type="text" name="skills" value="{{ student.skills|default:"" }}" class="form-control" placeholder="e.g. Python, Django, React, SQL, REST APIs, Git">
+                            <small class="text-muted">Comma-separated list of technical competencies</small>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label"><i class="bi bi-building me-1 text-primary"></i> College / University</label>
+                                <input type="text" name="college" value="{{ student.college|default:"" }}" class="form-control" placeholder="University Name">
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label"><i class="bi bi-award me-1 text-primary"></i> Degree</label>
+                                <input type="text" name="degree" value="{{ student.degree|default:"" }}" class="form-control" placeholder="e.g. B.Tech / B.E. / MCA / B.Sc">
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label"><i class="bi bi-diagram-3 me-1 text-primary"></i> Department / Branch</label>
+                                <input type="text" name="department" value="{{ student.department|default:"" }}" class="form-control" placeholder="e.g. Computer Science & Eng.">
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label"><i class="bi bi-calculator me-1 text-primary"></i> CGPA / %</label>
+                                <input type="number" step="0.01" name="cgpa" value="{{ student.cgpa|default:"" }}" class="form-control" placeholder="8.50">
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label"><i class="bi bi-calendar-event me-1 text-primary"></i> Passout Year</label>
+                                <input type="number" name="passoutYear" value="{{ student.passoutYear|default:"" }}" class="form-control" placeholder="2026">
+                            </div>
+                        </div>
+
+                        <hr class="my-3">
+
+                        <h5 class="mb-3 fs-6 fw-semibold text-dark"><i class="bi bi-globe me-2 text-primary"></i>Professional & Social Profiles</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label"><i class="bi bi-linkedin text-primary me-1"></i> LinkedIn Profile URL</label>
+                            <input type="url" name="linkedIn" value="{{ student.linkedIn|default:"" }}" class="form-control" placeholder="https://linkedin.com/in/username">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label"><i class="bi bi-github text-primary me-1"></i> GitHub Profile URL</label>
+                            <input type="url" name="github" value="{{ student.github|default:"" }}" class="form-control" placeholder="https://github.com/username">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Media & Documents -->
+            <div class="col-lg-5">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h4><i class="bi bi-file-earmark-person text-primary me-2"></i>Media & Documents</h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- Profile Photo Section -->
+                        <div class="mb-4 text-center">
+                            <label class="form-label text-start mb-2"><i class="bi bi-person-circle me-1 text-primary"></i> Profile Photo</label>
+                            
+                            <div class="mb-3">
+                                {% if student.profilePhoto %}
+                                    <div class="user-avatar-halo">
+                                        <img src="{{ student.profilePhoto.url }}" width="100" height="100" class="rounded-circle" style="object-fit: cover;" alt="{{ student.name }}">
+                                    </div>
+                                {% else %}
+                                    <div class="metric-icon-box text-primary fs-1 mx-auto" style="width: 90px; height: 90px; border-radius: 50%; margin-bottom: 0;">
+                                        <i class="bi bi-person-fill"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <input type="file" name="profilePhoto" class="form-control">
+                            <small class="text-muted d-block mt-1">Recommended: Square JPG or PNG, max 2MB</small>
+                        </div>
+
+                        <hr class="my-3">
+
+                        <!-- Resume Upload Section -->
+                        <div class="mb-4">
+                            <label class="form-label"><i class="bi bi-file-earmark-pdf me-1 text-danger"></i> Resume Document (PDF / DOCX)</label>
+                            
+                            {% if student.resume %}
+                                <div class="alert alert-info py-2 px-3 mb-2 d-flex justify-content-between align-items-center">
+                                    <span class="small"><i class="bi bi-check-circle-fill text-success me-1"></i> Current Resume on File</span>
+                                    <a href="{{ student.resume.url }}" target="_blank" class="btn btn-sm btn-outline-primary py-1">View Current</a>
+                                </div>
+                            {% endif %}
+
+                            <input type="file" name="resume" class="form-control">
+                            <small class="text-muted d-block mt-1">Supported formats: PDF, DOC, DOCX</small>
+                        </div>
+
+                        <div class="mt-4 pt-2">
+                            <button type="submit" class="btn btn-primary w-100 py-2">
+                                <i class="bi bi-check-lg me-1"></i> Save Profile Changes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

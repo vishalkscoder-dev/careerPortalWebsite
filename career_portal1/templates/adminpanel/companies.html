@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Companies</title>
+</head>
+<body>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Company</th>
+                <th>Email</th>
+                <th>AI Status</th>
+                <th>AI Score</th>
+                <th>AI Reason</th>
+                <th>Approval</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for company in companies %}
+                <tr>
+                    <td>{{ company.companyName }}</td>
+                    <td>{{ company.email }}</td>
+                    <td>
+                        {% if company.aiVerificationStatus == "Low Risk" %}
+                            <span class="badge bg-success">
+                                Low Risk
+                            </span>
+                            
+                        {% elif company.aiVerificationStatus == "Needs Review" %}
+                            <span class="badge bg-warning text-dark">
+                                Needs Review
+                            </span>
+                        
+                        {% elif company.aiVerificationStatus == "High Risk" %}
+                            <span class="badge bg-danger">
+                                High Risk
+                            </span>
+                        {% else %}
+                            <span class="badge bg-secondary">
+                                Pending
+                            </span>
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+                        {{ company.aiVerificationScore }}/100
+                    </td>
+
+                    <td>
+                        {{ company.aiVerificationReason|default:"No Verification details available." }}
+
+                    </td>
+
+                    <td>
+                        {% if company.isApproved %}
+                            <span class="badge bg-success">
+                                Approved
+                            </span>
+                        {% else %}
+                            <a href="/admin/approve-company/{{ company.id }}/"
+                            class="btn btn-success btn-sm">
+                                Approve
+                            </a>
+
+                            <a href="/admin/reject-company/{{ company.id }}/"
+                            class="btn btn-danger btn-sm">
+                                Reject
+                            </a>
+                            
+                            <a href="/company-verification/{{ company.id }}/"
+                            class="btn btn-info btn-sm">
+                                View AI Report
+                            </a>
+                            
+                        {% endif %}
+                    </td>
+                </tr>
+
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+</html>

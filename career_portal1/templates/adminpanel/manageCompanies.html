@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+/* Table Layout: 100% Width, Fits Desktop Screen Without Horizontal Scroll */
+.admin-company-table {
+    table-layout: fixed;
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-company-table th,
+.admin-company-table td {
+    vertical-align: middle;
+    padding: 0.7rem 0.65rem;
+}
+
+/* 1. Controlled Company Name column width */
+.admin-company-table .col-company {
+    width: 16%;
+    line-height: 1.35;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+/* 2. Official Email column */
+.admin-company-table .col-email {
+    width: 17%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 3. Approval Status column */
+.admin-company-table .col-approval {
+    width: 11%;
+    text-align: center;
+}
+
+/* 4. AI Verification column */
+.admin-company-table .col-ai-status {
+    width: 18%;
+    text-align: center;
+}
+
+/* 5. Account State column */
+.admin-company-table .col-account-state {
+    width: 9%;
+    text-align: center;
+}
+
+/* 6. Administrative Actions column: receives freed-up space */
+.admin-company-table .col-actions {
+    width: 29%;
+    text-align: left;
+}
+
+/* Action Buttons Flex Layout */
+.admin-company-table .action-buttons-group {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+
+.admin-company-table .action-buttons-group .btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 0.8125rem;
+    padding: 0.28rem 0.52rem;
+}
+
+@media (max-width: 991px) {
+    .admin-company-table {
+        min-width: 820px;
+    }
+}
+
+/* Status Badges - Stable Dimensions */
+.status-badge {
+    min-width: 82px;
+    height: 27px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    white-space: nowrap;
+    font-weight: 500;
+    font-size: 0.75rem;
+    padding: 0.3rem 0.55rem;
+    border-radius: var(--radius-xs, 4px);
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.status-badge-ai {
+    min-width: 155px;
+    max-width: 175px;
+    height: 27px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.73rem;
+    padding: 0.28rem 0.5rem;
+    box-sizing: border-box;
+    text-align: center;
+}
+</style>
+
+<div class="container mt-2">
+    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+        <div>
+            <h1 class="text-gradient mb-1"><i class="bi bi-buildings-fill text-primary me-2"></i>Manage Companies</h1>
+            <p class="text-muted-custom mb-0">Approve recruiters, monitor account standing, and manage access rights</p>
+        </div>
+        <a href="/adminpanel/" class="btn btn-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Admin Dashboard
+        </a>
+    </div>
+
+    <div class="card card-glow-top">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered mb-0 admin-company-table">
+                    <thead>
+                        <tr>
+                            <th class="col-company"><i class="bi bi-building me-1"></i>Company</th>
+                            <th class="col-email"><i class="bi bi-envelope me-1"></i>Official Email</th>
+                            <th class="col-approval text-center"><i class="bi bi-check-circle me-1"></i>Approval Status</th>
+                            <th class="col-ai-status text-center"><i class="bi bi-shield-check me-1"></i>AI Verification</th>
+                            <th class="col-account-state text-center"><i class="bi bi-slash-circle me-1"></i>Account State</th>
+                            <th class="col-actions"><i class="bi bi-gear me-1"></i>Administrative Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for company in companies %}
+                            <tr>
+                                <td class="fw-semibold text-dark col-company" title="{{ company.companyName }}">
+                                    <i class="bi bi-building text-primary me-2"></i>{{ company.companyName }}
+                                </td>
+                                <td class="text-secondary col-email" title="{{ company.email }}">{{ company.email }}</td>
+                                <td class="text-center col-approval">
+                                    {% if company.isApproved %}
+                                        <span class="badge bg-success status-badge"><span class="status-dot green"></span>Approved</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark status-badge"><span class="status-dot amber"></span>Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center col-ai-status">
+                                    {% if company.aiVerificationStatus == "Low Risk" or company.aiVerificationStatus == "Verified" %}
+                                        <span class="badge bg-success status-badge status-badge-ai" title="{{ company.aiVerificationReason|default:'' }}">
+                                            <i class="bi bi-shield-check me-1"></i>{% if company.aiVerificationStatus == "Verified" %}Verified{% elif company.aiVerificationScore or company.aiVerificationScore == 0 %}Low Risk ({{ company.aiVerificationScore }}/100){% else %}Low Risk{% endif %}
+                                        </span>
+                                    {% elif company.aiVerificationStatus == "Needs Review" or company.aiVerificationStatus == "Review Required" %}
+                                        <span class="badge bg-warning text-dark status-badge status-badge-ai" title="{{ company.aiVerificationReason|default:'' }}">
+                                            <i class="bi bi-shield-exclamation me-1"></i>{% if company.aiVerificationStatus == "Review Required" %}Review Required{% elif company.aiVerificationScore or company.aiVerificationScore == 0 %}Needs Review ({{ company.aiVerificationScore }}/100){% else %}Needs Review{% endif %}
+                                        </span>
+                                    {% elif company.aiVerificationStatus == "High Risk" or company.aiVerificationStatus == "Warning" %}
+                                        <span class="badge bg-danger status-badge status-badge-ai" title="{{ company.aiVerificationReason|default:'' }}">
+                                            <i class="bi bi-shield-x me-1"></i>{% if company.aiVerificationStatus == "Warning" %}Warning{% elif company.aiVerificationScore or company.aiVerificationScore == 0 %}High Risk ({{ company.aiVerificationScore }}/100){% else %}High Risk{% endif %}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary status-badge status-badge-ai">
+                                            <i class="bi bi-clock me-1"></i>Pending
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center col-account-state">
+                                    {% if company.isBlocked %}
+                                        <span class="badge bg-danger status-badge"><span class="status-dot red"></span>Blocked</span>
+                                    {% else %}
+                                        <span class="badge bg-success status-badge">Active</span>
+                                    {% endif %}
+                                </td>
+                                <td class="col-actions">
+                                    <div class="action-buttons-group">
+                                        <a href="/company-verification/{{ company.id }}/" class="btn btn-primary btn-sm">
+                                            <i class="bi bi-shield-check me-1"></i> View AI Report
+                                        </a>
+
+                                        {% if not company.isApproved %}
+                                            <a href="/approve-company/{{ company.id }}/" class="btn btn-success btn-sm">
+                                                <i class="bi bi-check-lg me-1"></i> Approve
+                                            </a>
+                                        {% else %}
+                                            <a href="/reject-approve-company/{{ company.id }}/" class="btn btn-warning btn-sm">
+                                                <i class="bi bi-x-circle me-1"></i> Revoke
+                                            </a>
+                                        {% endif %}
+
+                                        {% if company.isBlocked %}
+                                            <a href="/unblock-company/{{ company.id }}/" class="btn btn-info btn-sm">
+                                                <i class="bi bi-unlock me-1"></i> Unblock
+                                            </a>
+                                        {% else %}
+                                            <a href="/block-company/{{ company.id }}/" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to block this company?')">
+                                                <i class="bi bi-lock me-1"></i> Block
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">
+                                    No Companies Registered
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-2">
+    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+        <div>
+            <h1 class="text-gradient mb-1"><i class="bi bi-bell text-primary me-2"></i>Notifications Center</h1>
+            <p class="text-muted-custom mb-0">Stay updated on your application status changes, interviews, and alerts</p>
+        </div>
+        <a href="/dashboard/" class="btn btn-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Dashboard
+        </a>
+    </div>
+
+    <div class="row g-3">
+        {% for notification in notifications %}
+            <div class="col-12">
+                <div class="card p-2 animate-fade-in">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <div class="metric-icon-box text-primary fs-4 mb-0" style="width: 48px; height: 48px; border-radius: 50%;">
+                            <i class="bi bi-bell-fill"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="mb-1 text-white fs-6">{{ notification.message }}</h5>
+                            <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ notification.createdAt }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info text-center py-5">
+                    <i class="bi bi-bell-slash fs-1 d-block mb-3 text-muted"></i>
+                    <h4>No Notifications Yet</h4>
+                    <p class="text-secondary mb-0">You're all caught up! Updates regarding your job applications will appear here.</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
